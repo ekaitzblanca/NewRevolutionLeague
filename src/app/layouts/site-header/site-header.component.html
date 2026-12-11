@@ -1,0 +1,213 @@
+<header class="site-header" (keydown.escape)="closeMenus()">
+  <div class="utility-bar">
+    <div class="utility-bar__inner">
+      @if (contactEmail(); as email) {
+        <a class="utility-contact" [href]="'mailto:' + email">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M3.75 5.5h16.5c.69 0 1.25.56 1.25 1.25v10.5c0 .69-.56 1.25-1.25 1.25H3.75c-.69 0-1.25-.56-1.25-1.25V6.75c0-.69.56-1.25 1.25-1.25Z"
+            />
+            <path d="m3 7 9 6.5L21 7" />
+          </svg>
+          <span>{{ email }}</span>
+        </a>
+      }
+
+      <div class="utility-socials" role="group" [attr.aria-label]="copy().socialNetworks">
+        <span class="utility-socials__label">{{ copy().followUs }}</span>
+        <div class="utility-socials__icons">
+          @for (social of socialLinks(); track social.platform) {
+            <a
+              class="social-link"
+              [class.social-link--pending]="!social.url"
+              [attr.href]="social.url"
+              [attr.target]="social.url ? '_blank' : null"
+              [attr.rel]="social.url ? 'noopener noreferrer' : null"
+              [attr.role]="social.url ? null : 'img'"
+              [attr.aria-disabled]="social.url ? null : 'true'"
+              [attr.aria-label]="
+                social.url ? social.name : copy().socialPending + ' ' + social.name
+              "
+              [attr.tabindex]="social.url ? null : -1"
+              (click)="preventUnavailableSocialLink($event, social.url)"
+            >
+              <img [ngSrc]="socialIconPaths[social.platform]" width="24" height="24" alt="" />
+            </a>
+          }
+        </div>
+      </div>
+
+      <div class="language-picker">
+        <button
+          class="language-picker__trigger"
+          type="button"
+          [attr.aria-label]="copy().language"
+          [attr.aria-expanded]="languageMenuOpen()"
+          aria-controls="language-options"
+          (click)="toggleLanguageMenu()"
+        >
+          @if (language() === 'es') {
+            <span class="flag flag--es" aria-hidden="true"></span>
+            <span>ES</span>
+          } @else {
+            <svg class="flag flag--en" aria-hidden="true" viewBox="0 0 60 30">
+              <clipPath id="union-flag-clip"><path d="M0 0h60v30H0z" /></clipPath>
+              <g clip-path="url(#union-flag-clip)">
+                <path fill="#012169" d="M0 0h60v30H0z" />
+                <path stroke="#fff" stroke-width="6" d="m0 0 60 30M60 0 0 30" />
+                <path stroke="#c8102e" stroke-width="2" d="m0 0 60 30M60 0 0 30" />
+                <path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60" />
+                <path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60" />
+              </g>
+            </svg>
+            <span>EN</span>
+          }
+          <svg class="language-picker__chevron" aria-hidden="true" viewBox="0 0 12 12">
+            <path d="m2 4 4 4 4-4" />
+          </svg>
+        </button>
+
+        <div class="language-picker__options" id="language-options" [hidden]="!languageMenuOpen()">
+          <button
+            class="language-option"
+            type="button"
+            [attr.aria-pressed]="language() === 'es'"
+            (click)="setLanguage('es')"
+          >
+            <span class="flag flag--es" aria-hidden="true"></span>
+            <span>ES</span>
+            <span>{{ copy().languageSpanish }}</span>
+          </button>
+          <button
+            class="language-option"
+            type="button"
+            [attr.aria-pressed]="language() === 'en'"
+            (click)="setLanguage('en')"
+          >
+            <svg class="flag flag--en" aria-hidden="true" viewBox="0 0 60 30">
+              <clipPath id="union-flag-option-clip"><path d="M0 0h60v30H0z" /></clipPath>
+              <g clip-path="url(#union-flag-option-clip)">
+                <path fill="#012169" d="M0 0h60v30H0z" />
+                <path stroke="#fff" stroke-width="6" d="m0 0 60 30M60 0 0 30" />
+                <path stroke="#c8102e" stroke-width="2" d="m0 0 60 30M60 0 0 30" />
+                <path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60" />
+                <path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60" />
+              </g>
+            </svg>
+            <span>EN</span>
+            <span>{{ copy().languageEnglish }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="primary-bar">
+    <div class="primary-bar__inner">
+      <a
+        class="brand-link"
+        routerLink="/"
+        aria-label="New Revolution League"
+        (click)="closeMenus()"
+      >
+        <img
+          ngSrc="images/branding/logo_sin_fondo.webp"
+          width="1254"
+          height="1254"
+          priority
+          alt="New Revolution League"
+        />
+      </a>
+
+      <button
+        class="mobile-menu-toggle"
+        type="button"
+        [attr.aria-label]="mobileMenuOpen() ? copy().closeMenu : copy().menu"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="primary-navigation"
+        (click)="toggleMobileMenu()"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav
+        class="primary-navigation"
+        id="primary-navigation"
+        [class.primary-navigation--open]="mobileMenuOpen()"
+        [attr.aria-label]="language() === 'es' ? 'Navegación principal' : 'Main navigation'"
+      >
+        <a
+          class="navigation-link"
+          routerLink="/"
+          routerLinkActive="navigation-link--active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenus()"
+        >
+          {{ copy().home }}
+        </a>
+
+        <div class="division-navigation">
+          <a
+            class="navigation-link division-navigation__link"
+            routerLink="/divisiones"
+            routerLinkActive="navigation-link--active"
+            ariaCurrentWhenActive="page"
+            (click)="closeMenus()"
+          >
+            {{ copy().divisions }}
+          </a>
+          <button
+            class="division-navigation__toggle"
+            type="button"
+            [attr.aria-label]="copy().toggleDivisions"
+            [attr.aria-expanded]="divisionMenuOpen()"
+            aria-controls="division-options"
+            (click)="toggleDivisionMenu()"
+          >
+            <svg aria-hidden="true" viewBox="0 0 12 12">
+              <path d="m2 4 4 4 4-4" />
+            </svg>
+          </button>
+          <ul class="division-options" id="division-options" [hidden]="!divisionMenuOpen()">
+            @for (division of divisions(); track division.slug) {
+              <li>
+                <a
+                  [routerLink]="['/divisiones', division.slug]"
+                  routerLinkActive="division-option--active"
+                  ariaCurrentWhenActive="page"
+                  (click)="closeMenus()"
+                >
+                  {{ division.name }}
+                </a>
+              </li>
+            } @empty {
+              <li class="division-options__empty">{{ copy().divisionsPending }}</li>
+            }
+          </ul>
+        </div>
+
+        <a
+          class="navigation-link"
+          routerLink="/inscripciones"
+          routerLinkActive="navigation-link--active"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenus()"
+        >
+          {{ copy().registrations }}
+        </a>
+        <a
+          class="navigation-link"
+          routerLink="/conocenos"
+          routerLinkActive="navigation-link--active"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenus()"
+        >
+          {{ copy().about }}
+        </a>
+      </nav>
+    </div>
+  </div>
+</header>
