@@ -149,7 +149,13 @@
           {{ copy().home }}
         </a>
 
-        <div class="division-navigation">
+        <div
+          class="division-navigation"
+          (mouseenter)="openDivisionMenu()"
+          (mouseleave)="closeDivisionMenu()"
+          (focusin)="openDivisionMenu()"
+          (focusout)="closeDivisionMenu($event)"
+        >
           <a
             class="navigation-link division-navigation__link"
             routerLink="/divisiones"
@@ -165,23 +171,70 @@
             [attr.aria-label]="copy().toggleDivisions"
             [attr.aria-expanded]="divisionMenuOpen()"
             aria-controls="division-options"
-            (click)="toggleDivisionMenu()"
+            (click)="openDivisionMenu()"
           >
             <svg aria-hidden="true" viewBox="0 0 12 12">
               <path d="m2 4 4 4 4-4" />
             </svg>
           </button>
-          <ul class="division-options" id="division-options" [hidden]="!divisionMenuOpen()">
+          <ul
+            class="division-options"
+            id="division-options"
+            [attr.aria-label]="copy().divisions"
+            [hidden]="!divisionMenuOpen()"
+          >
             @for (division of divisions(); track division.slug) {
-              <li>
-                <a
-                  [routerLink]="['/divisiones', division.slug]"
-                  routerLinkActive="division-option--active"
-                  ariaCurrentWhenActive="page"
-                  (click)="closeMenus()"
+              <li
+                class="division-option"
+                (mouseenter)="openDivisionSections(division.slug)"
+                (mouseleave)="closeDivisionSections(division.slug)"
+                (focusin)="openDivisionSections(division.slug)"
+                (focusout)="closeDivisionSections(division.slug, $event)"
+              >
+                <div class="division-option__heading">
+                  <a
+                    class="division-option__link"
+                    [routerLink]="['/divisiones', division.slug]"
+                    routerLinkActive="division-option--active"
+                    ariaCurrentWhenActive="page"
+                    (click)="closeMenus()"
+                  >
+                    {{ division.name }}
+                  </a>
+                  <button
+                    class="division-option__toggle"
+                    type="button"
+                    [attr.aria-label]="
+                      divisionSectionLabel(copy().toggleDivisionSections, division.name)
+                    "
+                    [attr.aria-expanded]="expandedDivisionSlug() === division.slug"
+                    [attr.aria-controls]="'division-sections-' + division.slug"
+                    (click)="openDivisionSections(division.slug)"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 12 12">
+                      <path d="m2 4 4 4 4-4" />
+                    </svg>
+                  </button>
+                </div>
+                <ul
+                  class="division-section-options"
+                  [id]="'division-sections-' + division.slug"
+                  [attr.aria-label]="divisionSectionLabel(copy().divisionSections, division.name)"
+                  [hidden]="expandedDivisionSlug() !== division.slug"
                 >
-                  {{ division.name }}
-                </a>
+                  @for (section of divisionSections(); track section.slug) {
+                    <li>
+                      <a
+                        [routerLink]="['/divisiones', division.slug, section.slug]"
+                        routerLinkActive="division-option--active"
+                        ariaCurrentWhenActive="page"
+                        (click)="closeMenus()"
+                      >
+                        {{ section.label }}
+                      </a>
+                    </li>
+                  }
+                </ul>
               </li>
             } @empty {
               <li class="division-options__empty">{{ copy().divisionsPending }}</li>

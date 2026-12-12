@@ -67,23 +67,105 @@ describe('SiteHeaderComponent', () => {
     expect(TestBed.inject(DOCUMENT).documentElement.lang).toBe('en');
   });
 
-  it('opens the mobile navigation and the divisions empty state', () => {
+  it('expands divisions to reveal their section links and navigates to a selected section', async () => {
+    const fixture = TestBed.createComponent(SiteHeaderComponent);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+
+    element.querySelector<HTMLButtonElement>('.division-navigation__toggle')?.click();
+    fixture.detectChanges();
+    const divisionsMenu = element.querySelector<HTMLElement>('.division-options');
+    const divisionLinks = element.querySelectorAll('.division-option__link');
+
+    expect(divisionsMenu?.hidden).toBe(false);
+    expect(Array.from(divisionLinks).map((link) => link.textContent?.trim())).toEqual([
+      'División 1',
+      'División 2',
+    ]);
+
+    const firstDivisionToggle = element.querySelector<HTMLButtonElement>(
+      '.division-option__toggle',
+    );
+    firstDivisionToggle?.click();
+    fixture.detectChanges();
+    const firstDivisionSections = element.querySelector<HTMLElement>(
+      '#division-sections-division-1',
+    );
+    const sectionLinks = firstDivisionSections?.querySelectorAll<HTMLAnchorElement>('a');
+
+    expect(firstDivisionToggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(firstDivisionSections?.hidden).toBe(false);
+    expect(Array.from(sectionLinks ?? []).map((link) => link.textContent?.trim())).toEqual([
+      'Equipos',
+      'Clasificación',
+      'Estadísticas',
+      'Calendario',
+    ]);
+
+    sectionLinks?.[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(router.url).toBe('/divisiones/division-1/clasificacion');
+    expect(divisionsMenu?.hidden).toBe(true);
+    expect(
+      element
+        .querySelector('.division-section-options a[aria-current="page"]')
+        ?.textContent?.trim(),
+    ).toBe('Clasificación');
+  });
+
+  it('opens the mobile navigation menu', () => {
     const fixture = TestBed.createComponent(SiteHeaderComponent);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
 
     element.querySelector<HTMLButtonElement>('.mobile-menu-toggle')?.click();
     fixture.detectChanges();
+
     expect(element.querySelector('.mobile-menu-toggle')?.getAttribute('aria-expanded')).toBe(
       'true',
     );
+    expect(element.querySelector('.primary-navigation')?.classList).toContain(
+      'primary-navigation--open',
+    );
+  });
+
+  it('opens the divisions menu on hover and closes it when the pointer leaves', () => {
+    const fixture = TestBed.createComponent(SiteHeaderComponent);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const divisionNavigation = element.querySelector<HTMLElement>('.division-navigation');
+    const divisionsMenu = element.querySelector<HTMLElement>('.division-options');
+
+    divisionNavigation?.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(divisionsMenu?.hidden).toBe(false);
+
+    divisionNavigation?.dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(divisionsMenu?.hidden).toBe(true);
+  });
+
+  it('opens a division submenu on hover and closes it when the pointer leaves', () => {
+    const fixture = TestBed.createComponent(SiteHeaderComponent);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
 
     element.querySelector<HTMLButtonElement>('.division-navigation__toggle')?.click();
     fixture.detectChanges();
-    const divisionOptions = element.querySelector<HTMLElement>('.division-options');
+    const firstDivision = element.querySelector<HTMLElement>('.division-option');
+    const sectionMenu = element.querySelector<HTMLElement>('#division-sections-division-1');
 
-    expect(divisionOptions?.hidden).toBe(false);
-    expect(divisionOptions?.textContent).toContain('Próximamente');
+    firstDivision?.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(sectionMenu?.hidden).toBe(false);
+
+    firstDivision?.dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(sectionMenu?.hidden).toBe(true);
   });
 
   it('renders every configured division without a fixed menu limit', () => {
@@ -99,6 +181,6 @@ describe('SiteHeaderComponent', () => {
     element.querySelector<HTMLButtonElement>('.division-navigation__toggle')?.click();
     fixture.detectChanges();
 
-    expect(element.querySelectorAll('.division-options a')).toHaveLength(3);
+    expect(element.querySelectorAll('.division-option__link')).toHaveLength(3);
   });
 });
